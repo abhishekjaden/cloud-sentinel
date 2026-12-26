@@ -73,6 +73,19 @@ On `main` since v2.1.0.
   workflow and in the threat model's row on the report. Run against a
   requirement that has known advisories, the same command still reports
   them and fails.
+- **Semgrep's raised floor met** (26 December). The sweep's other failure
+  was Semgrep's. Its rule for RSA key generation moved its minimum from
+  2048 to 3072 bits on 5 December (semgrep-rules #4181), and
+  `test_ratelimit.py` generates a throwaway 2048-bit key to sign the tokens
+  it sends. Both test files that generate such a key now ask for 3072
+  bits; the other, `test_auth.py`, is outside the scan. Nothing is
+  suppressed. Reproduced with Semgrep 1.181.0 and Semgrep's public rules as
+  of 10 November and as they stand now, every rule directory for a
+  language the repository contains: on `main` that finding is the only
+  difference between the two, and on the changed tree the current rules
+  find exactly what the November rules found on `main`. The registry's
+  four packs could not be downloaded where this was checked, so that they
+  hold the rule is inferred, not seen.
 
 ## v2.1.0 — Generalization and benefit (2 November 2026)
 
