@@ -39,6 +39,30 @@ On `main` since v2.1.0.
   pins that a capture file flags exactly the flows the offline record flags
   from it. The README's "What it does" describes both detectors, and no
   longer leads with the CICIDS2017 model's artefact AUC.
+- **The audit's second catch** (26 December). The weekly sweep failed in
+  December on the dependency audit, and by the 26th the audit refused all
+  three manifests on `main`: cross-spawn 7.0.6 in both lockfiles (command
+  injection on Windows, critical); in the console's, vite 8.3.5 (remote
+  code execution through a development server exposed to the network,
+  critical), axios 1.20.0, es-toolkit 1.49.0, ws 8.21.3 and parse5 7.3.0
+  (high); and pypdf 6.21.4 in the test pins. Cleared by cross-spawn 7.1.2,
+  vite 8.3.8, es-toolkit 1.53.2, ws 8.23.4 and pypdf 7.2.0, each the
+  newest patch of the first release line with the fix; by axios 1.22.0,
+  one line further, so that a moderate advisory in what the browser runs
+  goes too; and by jsdom 27.4.0, because parse5's fix exists only in
+  parse5 8 and no jsdom before 27.0.1 accepts that. Two major versions are
+  therefore taken, jsdom's and pypdf's, both test-only, and nothing taken
+  was published within `dependabot.yml`'s seven-day cooldown. axios and
+  es-toolkit (recharts' dependency) ship to the browser, and the console's
+  tests stand in for its API module, so all eight calls it makes were sent
+  through axios 1.20.0 and 1.22.0 to a local server — by Node's two
+  adapters and, inside jsdom, by the one a browser uses — and the same
+  requests arrived from both. The 420 backend, 135 infrastructure and 79
+  console tests pass unchanged; the console lints and builds, its bundle
+  8.7 kB larger, nearly all of it axios. Of the sixteen synthesized
+  templates two change, by one asset hash each: the dashboard's bundle and
+  the API's image, whose Dockerfile copies nothing this touches. Moderate
+  advisories below the gate stay listed, as the gate intends.
 
 ## v2.1.0 — Generalization and benefit (2 November 2026)
 
