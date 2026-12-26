@@ -112,6 +112,18 @@ On `main` since v2.1.0.
   deployment's internal properties, and the panels' background, now stated
   where it was implied. The 136 infrastructure tests pass, and the stacks
   synthesize with the pinned CLI, 2.1146.1.
+- **jest's glob, by override** (26 December). The last entries in the
+  infrastructure's audit were glob 10 and its minimatch 9 under three jest
+  packages. No jest release fixes them: 30.5.2, the latest, moves to glob
+  13, whose minimatch is the unfixed 10. The fix is glob 14, so
+  `package.json` forces `^14.0.9` under those three packages and nowhere
+  else. jest calls glob in three places, none of which this suite's runs
+  reach; each was made to run with jest's own glob and with the forced one
+  — a project given as a glob, a coverage threshold keyed by one, the hint
+  for a module that does not resolve — and printed the same. Remove the
+  override when jest's own packages ask for glob 14.0.9 or later. `npm
+  audit` now reports nothing at any severity for either lockfile; pip-audit
+  still has Pillow's, ignored with its reason above.
 
 ## v2.1.0 — Generalization and benefit (2 November 2026)
 

@@ -20,5 +20,16 @@
   "dependencies": {
     "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.1"
+  },
+  "overrides": {
+    "@jest/reporters": {
+      "glob": "^14.0.9"
+    },
+    "jest-config": {
+      "glob": "^14.0.9"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.9"
+    }
   }
 }
