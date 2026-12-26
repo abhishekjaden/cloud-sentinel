@@ -78,13 +78,21 @@ jobs:
 
       - name: Python — the API image's pins and the test suite's
         # Both files are named: with --no-deps the "-r requirements.txt"
-        # inside the second is not followed. Nothing is ignored: the two
-        # advisories without a fixed release left with python-jose, replaced
-        # by PyJWT on 25 October 2026 (docs/threat-model.md, B2).
+        # inside the second is not followed. One advisory is ignored by id,
+        # with its reason in docs/threat-model.md (B2, the report's row):
+        # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), a crash in Pillow's ImageMath
+        # integer divide and modulo. No release fixes it — 13.0.0, pinned
+        # here, was still the latest on 26 December 2026 — and it is
+        # unreachable: Pillow is installed only because reportlab requires
+        # it, nothing installed calls ImageMath, and the report contains no
+        # image. Remove the flag when a release fixes it; until then every
+        # other advisory still fails this step. The two ignored before it
+        # left with python-jose, replaced by PyJWT on 25 October 2026.
         run: |
           pip install pip-audit==2.10.1
           pip-audit -r backend/requirements.txt -r backend/requirements-dev.txt --no-deps --disable-pip \
-            --vulnerability-service pypi
+            --vulnerability-service pypi \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       - name: npm — the infrastructure and the console, high and critical
         run: |

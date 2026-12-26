@@ -63,6 +63,16 @@ On `main` since v2.1.0.
   templates two change, by one asset hash each: the dashboard's bundle and
   the API's image, whose Dockerfile copies nothing this touches. Moderate
   advisories below the gate stay listed, as the gate intends.
+- **One advisory ignored, with its reason** (26 December). The same audit
+  refuses Pillow 13.0.0 for GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940: a crafted
+  image crashes the process in ImageMath's integer divide and modulo), and
+  no release fixes it: 13.0.0 is still the latest. Pillow is installed only
+  because reportlab requires it; nothing installed calls ImageMath, the
+  report contains no image and the API accepts no upload. The audit now
+  ignores that one id until a release fixes it, with the reason in the
+  workflow and in the threat model's row on the report. Run against a
+  requirement that has known advisories, the same command still reports
+  them and fails.
 
 ## v2.1.0 — Generalization and benefit (2 November 2026)
 
