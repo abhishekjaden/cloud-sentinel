@@ -86,6 +86,15 @@ On `main` since v2.1.0.
   find exactly what the November rules found on `main`. The registry's
   four packs could not be downloaded where this was checked, so that they
   hold the rule is inferred, not seen.
+- **The moderate advisories, the console's** (26 December). Below the gate
+  and so left listed until now: minimatch (two advisories) and semver, in
+  the lint tooling. minimatch's fix exists only in its version 11, which
+  eslint accepts from 10.15.0 and typescript-eslint from 8.73.0, so both
+  move there, from 10.6.0 and 8.63.0; semver goes to 6.3.2 and 7.8.6. All of
+  it is development tooling: the built bundle is byte for byte the one
+  `main` builds. The linter reads the same 21 files with no finding and
+  still fails a file written to fail; the 79 tests pass. `npm audit` now
+  reports nothing at any severity for the console.
 
 ## v2.1.0 — Generalization and benefit (2 November 2026)
 
