@@ -95,6 +95,23 @@ On `main` since v2.1.0.
   `main` builds. The linter reads the same 21 files with no finding and
   still fails a file written to fail; the 79 tests pass. `npm audit` now
   reports nothing at any severity for the console.
+- **The moderate advisories, the infrastructure's, and what the library
+  would have changed** (26 December). aws-cdk-lib carries its own copies of
+  minimatch and semver, so they move only with it: 2.274.0 to 2.279.0, the
+  first release that clears every advisory against them (2.278.0 still
+  left a low one); the other semver copies go to 6.3.2 and 7.8.6. Every
+  template was compared with `main`'s, property by property. Two
+  differences were the library changing a default, and both are now
+  written in the stacks so that the upgrade deploys neither: the state
+  machine's role lost `aws:SourceAccount` from its trust policy (the
+  `aws:SourceArn` condition stayed), and dashboard text panels went from
+  solid to transparent. No test had noticed the first, so a posture test
+  now pins both trust conditions, and fails without the stack's line. What
+  still differs, in all sixteen templates, is the library's version record;
+  beyond that, the code of CDK's own helper functions, the bucket
+  deployment's internal properties, and the panels' background, now stated
+  where it was implied. The 136 infrastructure tests pass, and the stacks
+  synthesize with the pinned CLI, 2.1146.1.
 
 ## v2.1.0 — Generalization and benefit (2 November 2026)
 

@@ -364,6 +364,9 @@ export class ApiStack extends cdk.Stack {
         [
           new cloudwatch.TextWidget({
             width: 8, height: 6,
+            // Stated because aws-cdk-lib 2.279 changed what an unstated
+            // background means, from solid to transparent.
+            background: cloudwatch.TextWidgetBackground.SOLID,
             markdown: [
               '# CloudSentinel API',
               'Objectives: 99.5% of requests succeed, and 95% complete within 2 seconds.',

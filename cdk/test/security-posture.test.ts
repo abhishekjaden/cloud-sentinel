@@ -16,6 +16,7 @@ import { AuthStack } from '../lib/stacks/auth-stack';
 import { CicdStack } from '../lib/stacks/cicd-stack';
 import { DnsStack } from '../lib/stacks/dns-stack';
 import { ApiStack } from '../lib/stacks/api-stack';
+import { RemediationStack } from '../lib/stacks/remediation-stack';
 
 const audit = { env: env(ACCOUNTS.audit) };
 const management = { env: env(ACCOUNTS.management) };
@@ -303,5 +304,30 @@ describe('ApiStack', () => {
       expect.stringMatching(/index\/severity-index$/),
       expect.stringMatching(/index\/source-time-index$/),
     ]);
+  });
+});
+
+describe('RemediationStack', () => {
+  const t = templateFor((app) => new RemediationStack(app, 'TestRemediation', audit));
+
+  test('the state machine\'s role is trusted to Step Functions on two conditions, and the library decides neither', () => {
+    // The role can invoke the remediation functions. aws-cdk-lib 2.274 wrote
+    // both conditions for it and 2.279 only the first; nothing here failed,
+    // so the stack writes the second itself and this pins both.
+    const [machine] = Object.values(t.findResources('AWS::StepFunctions::StateMachine')) as any[];
+    const role = t.findResources('AWS::IAM::Role')[machine.Properties.RoleArn['Fn::GetAtt'][0]] as any;
+
+    const [trust, ...more] = role.Properties.AssumeRolePolicyDocument.Statement;
+    expect(more).toEqual([]);
+    expect(trust.Effect).toBe('Allow');
+    expect(trust.Action).toBe('sts:AssumeRole');
+    expect(trust.Principal).toEqual({ Service: 'states.amazonaws.com' });
+    const { ArnLike: arnLike, StringEquals: stringEquals, ...otherConditions } = trust.Condition;
+    expect(otherConditions).toEqual({});
+    const { 'aws:SourceArn': sourceArn, ...otherArns } = arnLike;
+    expect(otherArns).toEqual({});
+    // The partition is a reference in this bare app and a literal in the real one.
+    expect(JSON.stringify(sourceArn)).toContain(`:states:us-east-1:${ACCOUNTS.audit}:stateMachine:*`);
+    expect(stringEquals).toEqual({ 'aws:SourceAccount': ACCOUNTS.audit });
   });
 });

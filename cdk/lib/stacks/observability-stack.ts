@@ -301,6 +301,10 @@ export class ObservabilityStack extends cdk.Stack {
         [
           new cloudwatch.TextWidget({
             width: 8, height: 6,
+            // Stated, here and on the panel below, because aws-cdk-lib 2.279
+            // changed what an unstated background means, from solid to
+            // transparent.
+            background: cloudwatch.TextWidgetBackground.SOLID,
             markdown: [
               '# CloudSentinel objectives',
               'Each row is one service level objective: the measure on the left, with its',
@@ -459,6 +463,7 @@ export class ObservabilityStack extends cdk.Stack {
         [
           new cloudwatch.TextWidget({
             width: 24, height: 3,
+            background: cloudwatch.TextWidgetBackground.SOLID,
             markdown: [
               '**Tracing.** Every CloudSentinel function and the remediation state machine record',
               'X-Ray traces; a remediation is one trace from the router to each playbook step. Open',

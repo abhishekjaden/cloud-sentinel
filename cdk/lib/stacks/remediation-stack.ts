@@ -195,6 +195,16 @@ export class RemediationStack extends cdk.Stack {
     // the group after the function, and an invocation in between would have
     // Lambda create it first, failing the deployment on the taken name.
     stateMachine.node.addDependency(executor.logGroup, approvalRecorder.logGroup);
+    // The role CDK creates for the state machine is trusted on two conditions:
+    // the caller is Step Functions acting for a state machine of this account
+    // and region (aws:SourceArn), in this account (aws:SourceAccount).
+    // aws-cdk-lib 2.279 writes only the first where 2.274 wrote both, so the
+    // second is written here: a library upgrade does not get to change who
+    // may assume the role that invokes the remediation functions.
+    (stateMachine.role.node.defaultChild as iam.CfnRole).addPropertyOverride(
+      'AssumeRolePolicyDocument.Statement.0.Condition.StringEquals',
+      { 'aws:SourceAccount': this.account },
+    );
 
     // Router Lambda: EventBridge -> maps finding to playbook -> starts state machine.
     const router = new lambda.Function(this, 'RemediationRouter', {

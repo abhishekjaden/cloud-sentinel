@@ -112,6 +112,11 @@ control-change watch and the honeypot.
   server-side: an approval requires an authenticated API call and is
   attributed to the operator who made it. Possession of a mailbox is not
   authority.
+- The role the remediation state machine runs as can be assumed only by
+  Step Functions, for a state machine of this account and region, and in
+  this account. Both conditions are written by the stack and pinned by a
+  test: aws-cdk-lib 2.274 wrote both and 2.279 only the first, and no test
+  had been watching.
 - A language model reads attacker-controlled text and is given no authority
   (ADR 0005): finding data is escaped as untrusted, answers must fit one
   validated schema, injection attempts are flagged, and the function's
